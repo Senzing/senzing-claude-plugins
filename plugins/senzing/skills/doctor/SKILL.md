@@ -230,12 +230,14 @@ reports it. Treat it exactly like `cli`: it is a real shell on a real host, not 
 
 6. **SDK importable — support and function are SEPARATE facts.**
    - *Support*: the Step 0 language-scoped call, `sdk_guide(topic="install", platform=<p>,
-     language=<l>)`, one per candidate language → `compatibility_notes`. ⚠ That field appears
-     only **when `language` is passed and there is a caveat**: a supported binding comes back
-     with the `install` block and no `compatibility_notes` at all; an unsupported one comes back
-     with `compatibility_notes` and **no `install` block**. Its wording is deliberately
-     discouraging ("not supported on macOS… use Docker or WSL2"); it settles **support**, not
-     **function**.
+     language=<l>)`, one per candidate language. **The `install` block decides support:** a
+     supported binding comes back with it; an unsupported one comes back with
+     `compatibility_notes` and **no `install` block**. ⚠ `compatibility_notes` appears only
+     **when `language` is passed and there is a caveat**, and a supported *community* binding
+     (Rust, TypeScript, C++) always carries one: a `DEPENDENCY:` note saying how to build against
+     it. That note is build instructions, not an unsupported verdict. An unsupported note's
+     wording is deliberately discouraging ("not supported on macOS… use Docker or WSL2"); it
+     settles **support**, not **function**.
    - *Function*: the actual import, with check 5 applied. The Python probe below is the one
      example this file carries; for Java, C#, Rust, TypeScript and C++ the minimal load/import is a
      Senzing fact — take it from `sdk_guide(topic="initialize", platform=<p>, language=<l>)` or
@@ -260,7 +262,12 @@ reports it. Treat it exactly like `cli`: it is a real shell on a real host, not 
    there is what the SDK ships on this platform; anything importable that is *not* listed there
    arrived some other way (typically a package manager such as pip).
 
-   ⛔ **A binding that imports but is not shipped by the install is not a working Senzing setup.**
+   This listing applies to the **official** bindings (Python, Java, C#). The community bindings
+   (Rust, TypeScript, C++) are never shipped by the install: they come from git or GitHub as
+   their `DEPENDENCY:` note says, so grade them on support and function alone.
+
+   ⛔ **An official binding that imports but is not shipped by the install is not a working
+   Senzing setup.**
    A package-manager-installed binding can load the SDK library and appear to work while
    `compatibility_notes` says the platform is unsupported for that language. Report it as ⚠️
    **"package-installed binding, not shipped by the SDK on this platform — unsupported"** and
@@ -280,8 +287,10 @@ reports it. Treat it exactly like `cli`: it is a real shell on a real host, not 
 
    **Check the toolchain too** — choosing a language with no compiler yields an unusable ✅:
    Java `java -version` + the jar(s) in the shipped Java SDK directory · C# `dotnet --version` +
-   the shipped .NET SDK directory · TypeScript `node -v` · Rust `cargo -V` · C++ `cmake --version` (3.20+) and a
-   C++20 compiler (`c++ --version`).
+   the shipped .NET SDK directory · TypeScript `node -v` · Rust `cargo -V` · C++ `cmake --version`
+   (3.20+), a C++20 compiler (`c++ --version`: g++ 13+ or clang), `python3 --version` (the SDK
+   generates headers at configure time) and Senzing 4.5.0+ (check 4's version). Take these
+   floors from the C++ `DEPENDENCY:` note when it differs.
 
    **No language named?** Pick an *officially supported* one with a working toolchain, and say
    which you chose. Tiebreak when both Java and C# qualify: prefer whichever the user's project
