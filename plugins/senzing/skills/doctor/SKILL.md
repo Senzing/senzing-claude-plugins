@@ -62,8 +62,8 @@ ignore it.
 - **Not installed is ➖, never ❌.** ❌ is reserved for something that IS there and IS misbehaving.
   This holds for **every glyph you write anywhere in the report**, not only the numbered check
   rows — including any extra table you add of your own (toolchains, languages, versions). An
-  absent Java, .NET or Rust is ➖ absent, never ❌ absent: in this report ❌ promises the user a
-  fixable malfunction, and "you never installed it" is not one.
+  absent Java, .NET, Rust or C++ toolchain is ➖ absent, never ❌ absent: in this report ❌
+  promises the user a fixable malfunction, and "you never installed it" is not one.
 - **Cascade: if a prerequisite is ➖ or ❌, every check downstream of it is ➖** — never repeat the
   same failure as a second ❌. Dependency chain: 4 → 5 → 6 → {6b, 9}; 7 → 8. So when 4 is ➖,
   cascade **5, 6, 6b and 9** to ➖ — but **7–8 still grade**: a config can exist on a host with
@@ -237,7 +237,7 @@ reports it. Treat it exactly like `cli`: it is a real shell on a real host, not 
      discouraging ("not supported on macOS… use Docker or WSL2"); it settles **support**, not
      **function**.
    - *Function*: the actual import, with check 5 applied. The Python probe below is the one
-     example this file carries; for Java, C#, Rust and TypeScript the minimal load/import is a
+     example this file carries; for Java, C#, Rust, TypeScript and C++ the minimal load/import is a
      Senzing fact — take it from `sdk_guide(topic="initialize", platform=<p>, language=<l>)` or
      `generate_scaffold(workflow="initialize", language=<l>)`, never invent an import line or
      class name.
@@ -280,7 +280,8 @@ reports it. Treat it exactly like `cli`: it is a real shell on a real host, not 
 
    **Check the toolchain too** — choosing a language with no compiler yields an unusable ✅:
    Java `java -version` + the jar(s) in the shipped Java SDK directory · C# `dotnet --version` +
-   the shipped .NET SDK directory · TypeScript `node -v` · Rust `cargo -V`.
+   the shipped .NET SDK directory · TypeScript `node -v` · Rust `cargo -V` · C++ `cmake --version` (3.20+) and a
+   C++20 compiler (`c++ --version`).
 
    **No language named?** Pick an *officially supported* one with a working toolchain, and say
    which you chose. Tiebreak when both Java and C# qualify: prefer whichever the user's project
