@@ -69,7 +69,7 @@ what was asked.
 Always:
 
 1. **Inputs.** `$ARGUMENTS` may name the language and/or workflow (e.g. `python search`). Determine
-   the target language (Python/Java/C#/Rust/TypeScript) and the workflow. Use the workflow names
+   the target language (Python/Java/C#/Rust/TypeScript/C++) and the workflow. Use the workflow names
    `generate_scaffold` itself enumerates in its description (it accepts aliases) — do not carry
    over `sdk_guide` topic names, which are a different vocabulary for setup and guidance, and do
    not keep a copy of either list here. If either input is missing or ambiguous, **ask — do not
