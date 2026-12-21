@@ -7,7 +7,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Changed
-- **The `ask` skill asks for a license requester's name, not a first name with an optional last name.** `ask/SKILL.md` has the model ask for one name and send its first word as `submit_feedback`'s `firstname` and the rest as `lastname` (the MCP keeps both fields), and the `ask-license-request` grader says "name".
+- **The `ask` skill asks for a license requester's name, not a first name with an optional last name.** `ask/SKILL.md` has the model ask for the user's name (the MCP keeps its `firstname` and `lastname` fields), and the `ask-license-request` grader says "name".
 - **The three workflow steps that install the Claude Code CLI unpinned now echo the resolved version, and say why they are unpinned.** `ci.yml` (static checks, install smoke) and `release-plugin.yml` float on purpose — unlike the eval jobs, which pin `CLAUDE_CLI_VERSION: 2.1.269`. `claude plugin validate --strict` and the `marketplace add` / `install` / `details` smoke exist to catch *the current CLI* rejecting this plugin, so pinning them would retire the thing they are for. The gap was not the floating version but its invisibility: a failure named no version. Each step now prints `claude CLI: <version>`. The zizmor `adhoc-packages` exemption (`.github/linters/zizmor.yaml`) now covers `release-plugin.yml` as well as `ci.yml`: its unpinned install was a latent finding that stayed invisible because super-linter lints only the files a PR changes, and surfaced the first time a PR touched that workflow.
 
 ### Security

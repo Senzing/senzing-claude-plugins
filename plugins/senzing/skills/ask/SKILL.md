@@ -86,9 +86,8 @@ threshold not in a tool result or from the user is `TBD — decided by <owner>`;
 
    ⚠ **The license request is the one call in this skill with a side effect** — it emails a license.
    Its description names the fields it needs and the current terms — read both from the tool,
-   not from here. Ask the user for their **name** (one field: never ask for a first and a last
-   name, and never say a last name is optional), a work email address, and how they heard of
-   Senzing. Send the name's first word as `firstname` and the rest, if any, as `lastname`.
+   not from here. Ask the user for their **name**, not a first and a last name, plus a work email
+   address and how they heard of Senzing.
    Collect the fields, then **echo the payload back field by field, each on its own line, with
    the values verbatim** — the email address spelled out in
    full, not "your work email" — and call only after they confirm.
