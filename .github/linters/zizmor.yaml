@@ -17,9 +17,10 @@
 # There is no `--min-severity` lever here: the invocation lives in the shared
 # reusable workflow, and its only input is validate-all-codebase.
 #
-# release-plugin.yml installs the same CLI for the same reason: the release is
-# validated with `claude plugin validate --strict` against the CLI users have,
-# not a frozen one. Its finding stayed invisible until 2026-11-22 because
+# release-plugin.yml installs the same CLI to run `claude plugin validate
+# --strict` on the release. It is pinned to an exact CLAUDE_CLI_VERSION there
+# because that job holds `contents: write`, but as with the eval job, zizmor
+# flags a pinned install too. Its finding stayed invisible until 2026-11-22 because
 # super-linter lints only the files a PR changes, and nothing had touched that
 # workflow since the audit was enabled -- it surfaced the first time a PR did.
 #
