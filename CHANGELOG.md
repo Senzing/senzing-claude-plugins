@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.52.15] - 2026-12-22
+
 ### Changed
 - **C++ is a community-maintained SDK language.** The Senzing MCP server now scaffolds, guides and indexes the community C++ SDK (`language="cpp"`), alongside Rust and TypeScript/Node.js. `build` lists C++ among the target languages; `doctor` treats an absent C++ toolchain as ➖, takes the C++ load/import from `sdk_guide`/`generate_scaffold` like the other non-Python bindings, checks the toolchain with `cmake --version` (3.20+), a C++20 compiler, Python 3 and Senzing 4.5.0+.
 - **`doctor` no longer grades a working community binding as unsupported.** Check 6 decided support by the absence of `compatibility_notes`, but a supported Rust, TypeScript or C++ binding always carries a `DEPENDENCY:` note there, and its "imports but not shipped by the install" rule could never pass for a binding that comes from git. Support is now decided by the `install` block, the `DEPENDENCY:` note is named as build instructions, and the shipped-listing rule applies only to the official bindings.
