@@ -116,7 +116,12 @@
     "webp",
     "writability",
     "artipacked",
-    "zizmor"
+    "zizmor",
+    "doas",
+    "pkexec",
+    "nogpgcheck",
+    "gpgcheck",
+    "NOPASSWD"
   ],
   "ignorePaths": [
     ".git/**",

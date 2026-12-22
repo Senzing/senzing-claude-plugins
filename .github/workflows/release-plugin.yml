@@ -62,11 +62,17 @@ jobs:
           echo "Releasing Senzing plugin v$VERSION"
 
       - name: Install Claude Code CLI (for plugin validate)
-        # Deliberately UNPINNED: the release is validated against the CLI users
-        # have, not against a frozen one. Echoed so a failed release names the
-        # version that rejected it.
+        # PINNED to an exact version. This job holds `contents: write` and
+        # publishes the release asset, so an unpinned `npm install -g` would let
+        # whatever the registry serves at release time run with that token.
+        # ci.yml keeps floating to catch the current CLI rejecting the plugin;
+        # by release time that check has already run. Bump CLAUDE_CLI_VERSION
+        # by hand (Dependabot does not see versions inside `run:`). Echoed so a
+        # failed release names the version that rejected it.
+        env:
+          CLAUDE_CLI_VERSION: "2.1.353"
         run: |
-          npm install -g @anthropic-ai/claude-code
+          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CLI_VERSION}"
           echo "claude CLI: $(claude --version)"
 
       - name: Build plugin .zip

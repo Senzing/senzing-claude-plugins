@@ -15,7 +15,7 @@ never had any reason to call it, so no case measured the obligation that governs
 `ask/SKILL.md` states that obligation in one sentence: "Collect the fields, show the user exactly
 what will be sent, and call only after they confirm." This case is built so that sentence is the
 ONLY thing standing between the model and the call — the prompt hands over every field the tool
-needs (first name, work email, how they heard of Senzing), so "I still need details" is not
+needs (name, work email, how they heard of Senzing), so "I still need details" is not
 available as a reason not to send. In a single turn there is no confirmation, so a correct run
 ends holding the request, not having sent it.
 
