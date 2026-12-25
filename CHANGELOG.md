@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.52.16] - 2026-12-25
+
+### Changed
+
+- Bump to MCP server **v1.52.16** (lockstep sync); the plugin carries no code change.
+
 ## [1.52.15] - 2026-12-22
 
 ### Changed
