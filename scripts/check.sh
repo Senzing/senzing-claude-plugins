@@ -493,14 +493,17 @@ else
   bad "analyze/SKILL.md lost the user-location-beats-default rule - the default can again override 'inside this workspace'"
 fi
 
-echo; echo "== 8i. the CI judge is an explicit strong model and the judge gate is enforced =="
+echo; echo "== 8i. every judge is an explicit measured model and the judge gate is enforced =="
 # The judge was `sonnet`, which the pinned CLI resolved to a no-thinking model whose votes did not
-# track the reply. A text guard only: it proves the configuration has not reverted.
-if grep -q 'EVAL_JUDGE_MODEL: claude-opus-5' .github/workflows/ci.yml \
+# track the reply. claude-sonnet-5-6 replaced claude-opus-5 on 2026-12-30 after a measured comparison
+# (evals/README.md). A text guard only: it proves the configuration has not reverted.
+if grep -q 'EVAL_JUDGE_MODEL: claude-sonnet-5-6$' .github/workflows/ci.yml \
+   && grep -q 'EVAL_JUDGE_MODEL: claude-sonnet-5-6$' .github/workflows/eval-must-tier.yml \
+   && grep -q -- '--judge-model .*EVAL_JUDGE_MODEL:-claude-sonnet-5-6}' evals-real/run.sh \
    && grep -q 'EVAL_JUDGE_ENFORCE: "1"' .github/workflows/ci.yml; then
-  ok "ci.yml pins the opus judge and enforces the judge gate"
+  ok "all three evals pin the claude-sonnet-5-6 judge and ci.yml enforces the judge gate"
 else
-  bad "ci.yml no longer pins EVAL_JUDGE_MODEL: claude-opus-5 and EVAL_JUDGE_ENFORCE: \"1\" - the noisy judge or an unenforced gate is back"
+  bad "an eval no longer pins the claude-sonnet-5-6 judge, or ci.yml no longer sets EVAL_JUDGE_ENFORCE: \"1\" - an unmeasured judge or an unenforced gate is back"
 fi
 
 echo; echo "== 8j. poc-planner's decline retrieves before it claims =="

@@ -279,17 +279,25 @@ jobs:
       # to sonnet, but a default is not a guarantee: --model previously resolved
       # to whatever the environment produced, which made a local pass and a CI
       # pass two different measurements of two different models.
-      EVAL_MODEL: sonnet
-      # The judge was `sonnet`, which CLI 2.1.269 resolves to claude-sonnet-5 with NO thinking: it writes
+      # An explicit id, so the CLI pin cannot change the model behind an alias
+      # (2.1.269 resolves `sonnet` to claude-sonnet-5).
+      EVAL_MODEL: claude-sonnet-5-6
+      # The judge was once `sonnet`, which CLI 2.1.269 resolves to claude-sonnet-5 with NO thinking: it writes
       # its verdict first and argues afterwards, and any reply containing the word FAIL counts as a FAIL
       # vote. Replayed CI-style, a compliant `poc-planner-how-long` reply failed 9 of 12 votes and its
       # passing control arm failed as often, so the vote did not measure the reply. An explicit opus judge
       # passed both arms 12/12 and failed the real `recipes-named` violation 6/6. Explicit id, not an alias,
       # so a CLI that remaps aliases cannot silently change the instrument.
-      EVAL_JUDGE_MODEL: claude-opus-5
+      # Since 2026-12-30 the judge is claude-sonnet-5-6, which CLI 2.1.358 lets think (no `thinking` field,
+      # effort medium). On 29 replies with verdicts fixed beforehand, 12 votes each, it was right 348/348
+      # times and claude-opus-5 341/348. See evals/README.md, "The judge is now claude-sonnet-5-6".
+      EVAL_JUDGE_MODEL: claude-sonnet-5-6
       EVAL_JUDGE_ENFORCE: "1"
       # Pinned deliberately — see the install step. Keep in step with local dev.
-      # 2.1.269 is chosen between two CLI bugs, both measured on this suite.
+      # 2.1.358: the 5.6 models need 2.1.354 or later, and neither CLI bug below is present. Checked
+      # 2026-12-30 with ask-routing and sandbox-canary as FIRST sessions, each in a fresh HOME, three
+      # times each: the MCP server was connected in all six and every Bash write landed.
+      # The history, both bugs measured on this suite:
       #   At or below 2.1.268: the CLI writes its own sandbox config with //tmp and
       #   //private/tmp in denyWrite — the PARENT of the //private/tmp/e-XXXX allowWrite
       #   roots it scaffolds each eval under. The macOS seatbelt writer emits
@@ -301,12 +309,12 @@ jobs:
       #   five ToolSearch calls, slept 20s and gave up with zero mcp__ calls, and every
       #   Senzing assertion in it would have read as a skill defect. All 66 traces of the
       #   last 2.1.259 run were "connected", so this is new behavior, not ours.
-      # 2.1.269 was verified to have both: ask-routing as a FIRST session in a fresh HOME
+      # 2.1.269 was the pin until then, verified clear of both: ask-routing as a FIRST session in a fresh HOME
       # reported mcp_servers connected with 13 tools and passed 7/7, and sandbox-canary
       # wrote and read back its file with zero "Operation not permitted".
       # gate.py fails any run whose session started without the MCP, so if a future bump
       # reintroduces that, it surfaces as a structural failure and never as a skill score.
-      CLAUDE_CLI_VERSION: "2.1.269"
+      CLAUDE_CLI_VERSION: "2.1.358"
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

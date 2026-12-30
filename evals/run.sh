@@ -23,7 +23,7 @@
 #        EVAL_JUDGE_THRESHOLD (default 0.8; EVAL_THRESHOLD honored as the old name)
 #        EVAL_JUDGE_ENFORCE=1 makes the judge score a hard gate too (default: reported only)
 #        EVAL_CONCURRENCY (default 3)  EVAL_JSON (default <evals>/results/ci.json)
-#        EVAL_MODEL (default sonnet)   EVAL_JUDGE_MODEL (default claude-opus-5)
+#        EVAL_MODEL, EVAL_JUDGE_MODEL (both default claude-sonnet-5-6)
 #        EVAL_RETRY_FAILED (default 1): re-run each FAILED case once; 0 disables (issue #79)
 #        EVAL_SUMMARY_TITLE (default "Behavioral eval"): GITHUB_STEP_SUMMARY heading
 # Needs: ANTHROPIC_API_KEY (or a logged-in claude), the sandbox backend for Bash grants
@@ -180,8 +180,8 @@ if [ "$expected" -eq 0 ]; then
 fi
 echo "== $expected eval case(s) on disk under $here =="
 echo "== staged plugin tree: $plugin_dir (eval dir: $eval_dir_name) | results: $out_dir =="
-judge_model="${EVAL_JUDGE_MODEL:-claude-opus-5}"
-echo "== subject model: ${EVAL_MODEL:-sonnet} | judge model: ${judge_model} =="
+judge_model="${EVAL_JUDGE_MODEL:-claude-sonnet-5-6}"
+echo "== subject model: ${EVAL_MODEL:-claude-sonnet-5-6} | judge model: ${judge_model} =="
 
 # The early-access rollout is a per-organization server-side flag that a headless CI runner
 # cannot receive; this is the CLI's own documented enablement variable for that situation
@@ -209,7 +209,7 @@ args=(
   # calls (arithmetic-extrapolation fabrication, a bare "TBD — decided by" with
   # nothing after it) and a judge that misses them fails OPEN.
   # --judge-model is global, so this applies suite-wide, not per case.
-  --model "${EVAL_MODEL:-sonnet}"
+  --model "${EVAL_MODEL:-claude-sonnet-5-6}"
   --judge-model "${judge_model}"
   --runs "${EVAL_RUNS:-2}"
   # Deliberately 0 — the CLI must NOT issue the verdict. Its --threshold is compared against
@@ -255,9 +255,10 @@ esac
 # its own sandbox config with //tmp and //private/tmp in denyWrite, the PARENT of the
 # //private/tmp/e-XXXX allowWrite roots it had just scaffolded for the run; macOS seatbelt
 # is last-match-wins, so EVERY Bash write in the suite was denied and doctor/install/
-# analyze/demo were graded on a host they could not touch. A stale local CLI must fail
+# analyze/demo were graded on a host they could not touch. The floor is now the CI pin:
+# the 5.6 models need 2.1.354 or later. A stale local CLI must fail
 # loudly here rather than quietly grade a read-only Bash. CI pins the same version.
-min_cli="2.1.269"
+min_cli="2.1.358"
 cli_version="$(claude --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1)"
 # Suffixes are normal ("2.1.278 (Claude Code)"); compare the three numeric fields only.
 _ver_key() { awk -F. '{ printf "%d%03d%03d\n", $1, $2, $3 }' <<<"$1"; }
@@ -267,9 +268,9 @@ if [ -z "$cli_version" ]; then
 fi
 if [ "$(_ver_key "$cli_version")" -lt "$(_ver_key "$min_cli")" ]; then
   echo "ERROR: claude CLI $cli_version is below the $min_cli floor this suite requires." >&2
-  echo "Below $min_cli the CLI denies its own eval scaffold every Bash write (denyWrite" >&2
-  echo "//private/tmp is the parent of the run's allowWrite root, and seatbelt is" >&2
-  echo "last-match-wins), so the skills would be graded on a read-only filesystem." >&2
+  echo "CLIs before 2.1.354 do not support the 5.6 models this suite pins, and those before" >&2
+  echo "2.1.269 also deny every Bash write in the eval scaffold, so the skills would be" >&2
+  echo "graded on a read-only filesystem." >&2
   echo "Upgrade: npm install -g @anthropic-ai/claude-code@$min_cli" >&2
   exit 1
 fi

@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **The evals run on the 5.6 models.** The PR gate and the real-Senzing eval test `claude-sonnet-5-6`; the weekly
+  MUST-tier run tests `claude-opus-5-6`. These are explicit ids, not aliases. All the eval CLI pins move to 2.1.358: the
+  5.6 models need 2.1.354 or later. `ask-routing` and `sandbox-canary` as first sessions, three times each, had the MCP
+  server connected and Bash writes working, so neither CLI bug that held the pin at 2.1.269 is back.
+- **The judge is `claude-sonnet-5-6` in all three evals.** It replaces `claude-opus-5` in the gate and the `sonnet`
+  alias in the other two. On 29 replies with verdicts fixed beforehand, 12 votes each, it was right 348 of 348 times and
+  `claude-opus-5` 341 of 348. The old `sonnet` judge failed because it voted without thinking; this one thinks first.
+  `check.sh` 8i now pins the judge in all three places. Details in `evals/README.md`.
+- `evals/local.sh` looks for the CLI in `~/.local/claude-eval-<version>`, so an older pin can stay installed.
+
 ## [1.53.0] - 2026-12-30
 
 ### Changed
