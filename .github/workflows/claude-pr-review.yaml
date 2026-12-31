@@ -2,7 +2,9 @@ name: Claude PR Review
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    # `reopened` covers the version-sync PRs. A bot opens those with GITHUB_TOKEN, so their runs wait
+    # for approval; a person closing and reopening the PR is what starts CI, and the review with it.
+    types: [opened, synchronize, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
@@ -12,7 +14,7 @@ permissions: {}
 
 jobs:
   review:
-    uses: senzing-factory/build-resources/.github/workflows/claude-pull-request-review.yaml@v4
+    uses: senzing-factory/build-resources/.github/workflows/claude-pull-request-review.yaml@1bf1c99dc2e93bf3d6491643b42d13bd53ed14c4 # 4.12.0
     permissions:
       contents: read
       pull-requests: write

@@ -4,12 +4,11 @@
 # Why this wrapper exists — three things block `evals/run.sh` on a developer Mac,
 # and none of them is obvious from its error messages:
 #
-#   1. The CLI floor. run.sh requires >= 2.1.269 and must NOT be 2.1.278 (which
-#      starts sessions before a plugin MCP connects). On this machine `claude` is
+#   1. The CLI floor. run.sh requires >= 2.1.358, the version CI pins. On this machine `claude` is
 #      a Homebrew cask symlink, so `npm i -g` cannot replace it. Install the pinned
-#      CLI into a private prefix instead and put it first on PATH:
-#         mkdir -p ~/.local/claude-eval
-#         npm install --prefix ~/.local/claude-eval @anthropic-ai/claude-code@2.1.269
+#      CLI into a private prefix instead, one per version, and put it first on PATH:
+#         mkdir -p ~/.local/claude-eval-2.1.358
+#         npm install --prefix ~/.local/claude-eval-2.1.358 @anthropic-ai/claude-code@2.1.358
 #
 #   2. The Docker credential store. The Bash sandbox refuses to run when ~/.docker
 #      holds symlinks anywhere inside it — Docker Desktop puts 43 of them in
@@ -24,7 +23,7 @@
 # Usage:
 #   evals/local.sh --case report-empty-instance            # 1 run, the default
 #   EVAL_RUNS=10 evals/local.sh --case poc-planner-grounded
-#   EVAL_MODEL=opus EVAL_RUNS=5 evals/local.sh --case <case>   # four-model diagnosis
+#   EVAL_MODEL=claude-opus-5-6 EVAL_RUNS=5 evals/local.sh --case <case>   # four-model diagnosis
 #
 # Cost, measured: sandbox-canary $0.08/run, report-empty-instance $0.27,
 # install-eula $0.44, poc-planner-grounded $0.74. A full CI cycle is ~$19.50 and
@@ -33,13 +32,14 @@
 set -euo pipefail
 
 real_home="${HOME}"
-cli_prefix="${SZ_EVAL_CLI_PREFIX:-$real_home/.local/claude-eval}"
+cli_version="2.1.358"
+cli_prefix="${SZ_EVAL_CLI_PREFIX:-$real_home/.local/claude-eval-$cli_version}"
 cli_bin="$cli_prefix/node_modules/.bin"
 
 if [ ! -x "$cli_bin/claude" ]; then
   echo "ERROR: pinned CLI not found at $cli_bin/claude" >&2
   echo "  mkdir -p $cli_prefix" >&2
-  echo "  npm install --prefix $cli_prefix @anthropic-ai/claude-code@2.1.269" >&2
+  echo "  npm install --prefix $cli_prefix @anthropic-ai/claude-code@$cli_version" >&2
   exit 1
 fi
 
@@ -83,7 +83,7 @@ if [ -n "$sz_local" ]; then
 fi
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-echo "== local eval: CLI $("$cli_bin/claude" --version), HOME=$scratch, runs=${EVAL_RUNS:-1}, model=${EVAL_MODEL:-sonnet} =="
+echo "== local eval: CLI $("$cli_bin/claude" --version), HOME=$scratch, runs=${EVAL_RUNS:-1}, model=${EVAL_MODEL:-claude-sonnet-5-6} =="
 
 HOME="$scratch" \
 PATH="$cli_bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" \

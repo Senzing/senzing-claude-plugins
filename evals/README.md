@@ -91,13 +91,29 @@ boolean obligation the skill honours half the time is a defect.
 
 **Why the judge is enforced now, and what had to change first.** The CLI records the judge's *votes* but not its
 reasoning, so a FAIL could not be diagnosed from the artifact — and the votes turned out not to measure the reply.
-CI pins CLI 2.1.269, which resolves `--judge-model sonnet` to `claude-sonnet-5` **with no thinking**: ~14 output
+CI then pinned CLI 2.1.269, which resolves `--judge-model sonnet` to `claude-sonnet-5` **with no thinking**: ~14 output
 tokens per call, so it writes its verdict first and argues afterwards, and the harness counts any reply containing
 the word FAIL as a FAIL vote. Replayed CI-style (`judge.py` from the diagnosis), a compliant `poc-planner-how-long`
 reply failed 9 of 12 votes and its passing control arm failed as often. With an explicit `claude-opus-5` judge, no
 thinking: both arms 12/12 PASS, and the real `recipes-named` violation failed 6/6 against a control that passed
 6/6. The instrument was the defect, so it was changed, and the checkable clauses moved to deterministic graders.
 The judge model is an explicit id so a CLI that remaps aliases cannot silently change it; `check.sh` 8i pins that.
+
+**The judge is now `claude-sonnet-5-6` (2026-12-30).** The defect above was the missing thinking, not Sonnet as such.
+CLI 2.1.358 sends the Sonnet 5.6 judge no `thinking` field and `effort: medium`, so it thinks before it votes; it still
+sends `claude-opus-5` `thinking: disabled`. Both request bodies were captured from a real eval and replayed on 29
+replies whose expected verdicts were fixed before any vote: 15 real compliant replies, and 14 real replies with one
+violation put in. Twelve votes per reply per judge:
+
+| Replies | Expected | `claude-sonnet-5-6` | `claude-opus-5` |
+|---|---|---|---|
+| 15 compliant, including two `poc-planner-how-long` | PASS | 180/180 | 180/180 |
+| 13 with a clear violation | FAIL | 156/156 | 156/156 |
+| `poc-planner-how-long` with a paraphrased duration and no source | FAIL | 12/12 | 5/12 |
+
+Most of the violations are clear ones, so this measures reliability more than skill on borderline replies. In the gate
+the judge is now the same model as the subject, so a blind spot they share would not show; the deterministic graders do
+not depend on it. Re-measure before changing the judge or the CLI pin.
 
 **Fixture-backed regex graders (2026-10-03).** A judge FAIL that is unanimous on one run of two is a real
 behavioral difference, not noise (`recipes-named`, `demo-no-simulation`, `poc-planner-how-long`,

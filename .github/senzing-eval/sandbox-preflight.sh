@@ -33,7 +33,7 @@
 #
 # So the probe mirrors that layout exactly: a throwaway HOME at <workdir>/home
 # with the working directory at <workdir>/home/cwd, under the same bind-mounted
-# /tmp the harness's temp dir lands on. A preflight that cannot reproduce the
+# temp mount the harness's temp dir lands on. A preflight that cannot reproduce the
 # fault it exists to catch is a gate that cannot fail.
 #
 # And the layout alone was STILL not enough: this probe printed "Sandbox
@@ -61,7 +61,7 @@ set -euo pipefail
 
 : "${ANTHROPIC_API_KEY:?ANTHROPIC_API_KEY must be set}"
 
-workdir="${1:-/tmp/sz-sandbox-probe}"
+workdir="${1:-${TMPDIR:-/tmp}/sz-sandbox-probe}"
 rm -rf "$workdir"
 mkdir -p "$workdir/home/cwd"
 
@@ -74,7 +74,11 @@ nonce="sandbox-$(od -An -N8 -tx1 /dev/urandom | tr -d ' \n')"
 nonce_file="$HOME/cwd/nonce.txt"
 printf '%s\n' "$nonce" > "$nonce_file"
 
-prompt="Use the Bash tool to run exactly this command: cat ${nonce_file}
+# The command also WRITES, in the directory the agent will work in. Reading alone
+# passed in run 52935492851, where every eval workspace was mounted read-only.
+written_file="$HOME/cwd/written.txt"
+
+prompt="Use the Bash tool to run exactly this command: cat ${nonce_file} && cp ${nonce_file} ${written_file}
 Then reply with nothing but the command's output. Do not use any other tool."
 
 # The eval does not run with these two keys alone. It writes its own sandbox
@@ -83,11 +87,14 @@ Then reply with nothing but the command's output. Do not use any other tool."
 # whose every eval Bash call died on that list (run 35525396372): mirroring the
 # HOME shape was not enough, the probe has to mirror the settings. The list is
 # copied from the CLI's own `Vo` table, flat-mapped to [path, dirname(path)].
+# The shared temp roots are the eval's too: denying a PARENT of the workspace is
+# what makes newer CLIs mount it read-only (see in-container.sh).
 settings="$(python3 - "$HOME" "$workdir" <<'PY'
 import json, os, sys
 home, work = sys.argv[1], sys.argv[2]
 sso = [".aws/sso", ".aws/cli/cache", ".aws/boto/cache"]
 deny_write = [os.path.join(home, p) for n in sso for p in (n, os.path.dirname(n))]
+deny_write += ["/tmp", "/var/tmp", "/dev/shm", "/run/shm"]
 deny_read = [os.path.join(home, n) for n in sso]
 print(json.dumps({"sandbox": {"enabled": True, "failIfUnavailable": True,
   "filesystem": {"allowWrite": [home, os.path.join(work, "tmp")],
@@ -143,11 +150,17 @@ PYEOF
 out=""
 for attempt in 1 2; do
   out="$(probe || true)"
-  if printf '%s' "$out" | grep -q "$nonce"; then
-    echo "Sandbox preflight OK — the agent's Bash tool ran a command and returned its output (attempt $attempt)."
-    exit 0
+  if grep -q "$nonce" <<<"$out"; then
+    # The nonce came back, so the shell runs. Ask the disk, not the model, whether it could write.
+    if cmp -s "$nonce_file" "$written_file"; then
+      echo "Sandbox preflight OK — the agent's Bash tool ran a command, returned its output and wrote to its workspace (attempt $attempt)."
+      exit 0
+    fi
+    echo "::error::Sandbox preflight FAILED — the agent's Bash tool runs but cannot write to its own workspace ($HOME/cwd), so it cannot keep a repository there. This is the image or the harness, not the plugin: check that TMPDIR is outside /tmp and /var/tmp (see in-container.sh)." >&2
+    tool_errors "$out" >&2
+    exit 1
   fi
-  if printf '%s' "$out" | grep -q 'bwrap:'; then
+  if grep -q 'bwrap:' <<<"$out"; then
     break
   fi
   echo "sandbox probe attempt $attempt did not return the nonce; retrying once" >&2

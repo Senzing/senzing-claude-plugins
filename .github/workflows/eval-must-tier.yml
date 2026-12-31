@@ -59,14 +59,11 @@ jobs:
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       # Hardcoded, not parameterized — see the header. This file exists to ask
       # one question: does the tier that MUST pass, pass?
-      EVAL_MODEL: opus
-      # The judge stays on sonnet. Grading an opus run with opus is not an
+      EVAL_MODEL: claude-opus-5-6
+      # The judge stays on Sonnet, the same id as the gate in ci.yml. Grading an opus run with opus is not an
       # independent check, and holding the judge constant is what makes this
       # result comparable with the gate's.
-      EVAL_JUDGE_MODEL: sonnet
-      # Keep in lockstep with ci.yml. 2.1.269 sits between two CLI bugs, both
-      # measured on this suite — see the long note in ci.yml before bumping.
-      CLAUDE_CLI_VERSION: "2.1.269"
+      EVAL_JUDGE_MODEL: claude-sonnet-5-6
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -84,9 +81,16 @@ jobs:
 
       - name: Install Claude Code CLI
         if: steps.gate.outputs.has_key == 'true'
+        # From the committed lockfile, integrity-checked. The version is the one in
+        # .github/eval-cli/package.json; check.sh 8i2 keeps it equal to ci.yml's
+        # CLAUDE_CLI_VERSION — see the long note there before bumping. No package's
+        # install script runs except the CLI's own, which puts its binary in place.
+        working-directory: .github/eval-cli
         run: |
-          npm install -g "@anthropic-ai/claude-code@${CLAUDE_CLI_VERSION}"
-          claude --version
+          npm ci --ignore-scripts
+          node node_modules/@anthropic-ai/claude-code/install.cjs
+          echo "$PWD/node_modules/.bin" >> "$GITHUB_PATH"
+          ./node_modules/.bin/claude --version
 
       - name: Run the suite on the MUST tier
         if: steps.gate.outputs.has_key == 'true'

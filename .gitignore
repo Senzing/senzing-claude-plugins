@@ -11,6 +11,9 @@ sz-workspace/
 __pycache__/
 *.pyc
 
+# `npm ci` in .github/eval-cli (the pinned CLI for the weekly eval)
+node_modules/
+
 # OS / editor cruft
 .DS_Store
 *.swp

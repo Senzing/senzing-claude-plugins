@@ -1,0 +1,8 @@
+{
+  "name": "senzing-eval-cli",
+  "description": "The Claude Code CLI the weekly MUST-tier eval runs. Install with npm ci. scripts/check.sh 8i2 keeps the version equal to CLAUDE_CLI_VERSION in ci.yml.",
+  "private": true,
+  "dependencies": {
+    "@anthropic-ai/claude-code": "2.1.358"
+  }
+}

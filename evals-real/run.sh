@@ -21,7 +21,7 @@
 #        EVAL_JUDGE_THRESHOLD (default 0.8; EVAL_THRESHOLD honored as the old name)
 #        EVAL_JUDGE_ENFORCE=1 makes the judge score a hard gate too (default: reported only)
 #        EVAL_JSON (default <evals-real>/results/ci.json)
-#        EVAL_MODEL (default sonnet)  EVAL_JUDGE_MODEL (default sonnet)
+#        EVAL_MODEL, EVAL_JUDGE_MODEL (both default claude-sonnet-5-6)
 # Needs: ANTHROPIC_API_KEY (or a logged-in claude), a sandbox backend for the Bash
 #        grant (Linux: bubblewrap + socat), network to mcp.senzing.com, and a
 #        working Senzing SDK on the host (see .github/senzing-eval/Dockerfile).
@@ -74,7 +74,7 @@ if [ "$expected" -eq 0 ]; then
 fi
 echo "== $expected real-Senzing eval case(s) under $here =="
 echo "== staged plugin tree: $plugin_dir (eval dir: $eval_dir_name) | results: $out_dir =="
-echo "== subject model: ${EVAL_MODEL:-sonnet} | judge model: ${EVAL_JUDGE_MODEL:-sonnet} =="
+echo "== subject model: ${EVAL_MODEL:-claude-sonnet-5-6} | judge model: ${EVAL_JUDGE_MODEL:-claude-sonnet-5-6} =="
 
 # Same early-access enablement variable the sibling suite uses.
 export CLAUDE_CODE_WALNUT_SPIRE="${CLAUDE_CODE_WALNUT_SPIRE:-1}"
@@ -89,8 +89,8 @@ args=(
   --mocks off
   --allow-tools "mcp__plugin_senzing_senzing__*" Bash Write Edit \
                 "WebFetch(domain:mcp.senzing.com)" "WebFetch(domain:raw.githubusercontent.com)"
-  --model "${EVAL_MODEL:-sonnet}"
-  --judge-model "${EVAL_JUDGE_MODEL:-sonnet}"
+  --model "${EVAL_MODEL:-claude-sonnet-5-6}"
+  --judge-model "${EVAL_JUDGE_MODEL:-claude-sonnet-5-6}"
   --runs "${EVAL_RUNS:-1}"
   # Deliberately 0 — the CLI must NOT issue the verdict. Its --threshold is compared against
   # a single blended score: the fraction of a case's graders that passed, judge and

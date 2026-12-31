@@ -62,7 +62,7 @@ jobs:
       # jobs scheduled.
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
       SENZING_EVAL_IMAGE: senzing-claude-plugins-eval:local
-      # Host directory mounted at /tmp inside the container, so the eval's
+      # Host directory mounted at /sz-eval-tmp inside the container, so the eval's
       # --keep-temp workspaces survive between steps and the verifier can open
       # the Senzing repository the run left behind.
       SENZING_EVAL_TMP: ${{ github.workspace }}/../sz-eval-tmp
@@ -100,7 +100,7 @@ jobs:
 
       - name: Prepare the shared temp mount
         if: steps.gate.outputs.has_key == 'true'
-        # Mounted at /tmp in the container, so it needs /tmp's permissions.
+        # Mounted as the container's TMPDIR (/sz-eval-tmp), so it needs /tmp's permissions.
         run: |
           mkdir -p "$SENZING_EVAL_TMP"
           chmod 1777 "$SENZING_EVAL_TMP"
@@ -129,20 +129,20 @@ jobs:
         # job stops HERE, with "Senzing cannot run on this host" rather than a
         # score that reads like a plugin verdict. It never falls back to a
         # simulated result.
-        run: bash .github/senzing-eval/in-container.sh 'python3 /work/.github/senzing-eval/preflight.py /tmp/sz-preflight'
+        run: bash .github/senzing-eval/in-container.sh 'python3 /work/.github/senzing-eval/preflight.py /sz-eval-tmp/sz-preflight'
 
       - name: Sandbox preflight — prove the agent's Bash tool works before spending
         id: sandbox
         if: steps.gate.outputs.has_key == 'true'
         # ~$0.016. Runs the real pinned CLI with the sandbox on and asserts that a
         # shell command ran and its output came back, reading a nonce the model
-        # cannot know.
+        # cannot know, and that the shell could write to its own workspace.
         #
         # This is the check that was missing. The Senzing preflight above proves
         # the ENGINE runs; nothing proved the agent could reach a shell. Two full
         # runs were spent and reported as plugin scores of 0.44 while every Bash
         # call was dying at `bwrap: Can't mount tmpfs on /newroot/run/shm`.
-        run: bash .github/senzing-eval/in-container.sh 'bash /work/.github/senzing-eval/sandbox-preflight.sh /tmp/sz-sandbox-probe'
+        run: bash .github/senzing-eval/in-container.sh 'bash /work/.github/senzing-eval/sandbox-preflight.sh /sz-eval-tmp/sz-sandbox-probe'
 
       - name: Run the real-Senzing eval suite
         id: eval
@@ -186,7 +186,7 @@ jobs:
             while IFS= read -r t; do
               n=$((n + 1))
               cp "$t" "$dest/traces/trace-$n.jsonl" 2>/dev/null || true
-            done < <(find -L /tmp -maxdepth 8 -name trace.jsonl 2>/dev/null | sort -u)
+            done < <(find -L /sz-eval-tmp -maxdepth 8 -name trace.jsonl 2>/dev/null | sort -u)
             echo "collected $n trace file(s) into $dest/traces"
           ' || echo "::warning::trace collection failed — the analysis below has nothing to read"
           # The COPY is best-effort -- a docker hiccup here must not invent a
@@ -205,7 +205,7 @@ jobs:
               echo "no traces and the eval step was skipped — nothing to scan, nothing to judge"
               exit 0
             fi
-            echo "::error::ENVIRONMENTAL FAILURE (not a plugin verdict) — the eval step ran (outcome: $EVAL_OUTCOME) but no trace.jsonl was collected, so the sandbox scan has nothing to read. Fix trace collection (where the CLI writes trace.jsonl, the find depth, the /tmp mount) before trusting any score above."
+            echo "::error::ENVIRONMENTAL FAILURE (not a plugin verdict) — the eval step ran (outcome: $EVAL_OUTCOME) but no trace.jsonl was collected, so the sandbox scan has nothing to read. Fix trace collection (where the CLI writes trace.jsonl, the find depth, the /sz-eval-tmp mount) before trusting any score above."
             exit 1
           fi
           echo "== tool_use histogram across collected traces =="
@@ -239,7 +239,7 @@ jobs:
             bash .github/senzing-eval/in-container.sh '
               echo "-- image HOME:"; ls -la /root 2>&1 | head -20
               echo "-- image /root/.aws:"; ls -lad /root/.aws 2>&1
-              for h in /tmp/claude-eval-*/home; do
+              for h in /sz-eval-tmp/claude-eval-*/home; do
                 echo "-- harness HOME $h:"; ls -la "$h" 2>&1 | head -30
                 echo "-- $h/.aws:"; ls -lad "$h/.aws" 2>&1
                 ls -la "$h/.aws" 2>&1 | head -10
@@ -308,7 +308,7 @@ jobs:
           bash .github/senzing-eval/in-container.sh '
             set -euo pipefail
             python3 /work/evals-real/verify_truthset.py \
-              --search-root /tmp \
+              --search-root /sz-eval-tmp \
               --reported-from /work/evals-real/results/traces \
               --out /work/evals-real/results/ground-truth-verdict.json
           '

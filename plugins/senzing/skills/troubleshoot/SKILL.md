@@ -40,4 +40,5 @@ Grounded by the **Senzing MCP server**. Do not explain Senzing errors from train
    for a correct code pattern if the fix involves code.
 4. If the failure is environmental (SDK/DB/license/config), hand off to the `doctor`
    skill for a live diagnosis rather than guessing.
-Give the fix concretely; never fabricate a cause.
+Give the fix concretely, using only the causes and fixes your lookups returned. Do not add a cause, a
+fix or handling advice of your own, however sensible: the user cannot tell it from the catalog's.

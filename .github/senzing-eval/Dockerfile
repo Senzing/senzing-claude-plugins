@@ -42,7 +42,7 @@ FROM node:22-bookworm-slim
 ARG SENZING_ACCEPT_EULA
 # Pinned, and kept in step with the sibling behavioral-eval job in ci.yml. An
 # unpinned CLI silently made local and CI two different measurements once already.
-ARG CLAUDE_CLI_VERSION=2.1.259
+ARG CLAUDE_CLI_VERSION=2.1.358
 # The apt-source package. Per sdk_guide: always use senzingrepo, never a
 # hand-written dists/stable URL (that one only serves libssl1.1 builds).
 ARG SENZING_REPO_DEB=senzingrepo_2.0.2-1_all.deb
