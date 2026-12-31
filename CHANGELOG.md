@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **The Claude PR review now runs when a PR is reopened.** Closing and reopening a version-sync PR started CI but not
+  the review, because `claude-pr-review.yaml` listened only for `opened` and `synchronize`.
+
 ## [1.53.0] - 2026-12-30
 
 ### Changed
