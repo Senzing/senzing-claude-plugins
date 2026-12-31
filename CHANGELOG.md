@@ -25,6 +25,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **The Claude PR review now runs when a PR is reopened.** Closing and reopening a version-sync PR started CI but not
   the review, because `claude-pr-review.yaml` listened only for `opened` and `synchronize`.
   Its shared workflow is now pinned by commit (4.12.0, what `v4` points to today).
+- **`troubleshoot` gives only the causes and fixes its lookups returned.** It could add handling advice of its own
+  beside the catalog's steps, and nothing told the user which was which.
 - **The real-Senzing eval keeps its workspace outside `/tmp`.** With the newer CLI, the sandbox mounts a workspace under
   `/tmp` read-only, so the agent could not keep the repository it built and the job failed. The shared mount is now
   `/sz-eval-tmp`, and the sandbox preflight also proves that Bash can write to the workspace.
