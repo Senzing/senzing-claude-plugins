@@ -16,12 +16,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   alias in the other two. On 29 replies with verdicts fixed beforehand, 12 votes each, it was right 348 of 348 times and
   `claude-opus-5` 341 of 348. The old `sonnet` judge failed because it voted without thinking; this one thinks first.
   `check.sh` 8i now pins the judge in all three places. Details in `evals/README.md`.
+- The weekly MUST-tier eval installs the CLI with `npm ci` from a committed lockfile (`.github/eval-cli/`) instead of
+  `npm install -g`. `check.sh` 8i2 fails if its version differs from the gate's.
 - `evals/local.sh` looks for the CLI in `~/.local/claude-eval-<version>`, so an older pin can stay installed.
 
 ### Fixed
 
 - **The Claude PR review now runs when a PR is reopened.** Closing and reopening a version-sync PR started CI but not
   the review, because `claude-pr-review.yaml` listened only for `opened` and `synchronize`.
+  Its shared workflow is now pinned by commit (4.12.0, what `v4` points to today).
+- **The real-Senzing eval keeps its workspace outside `/tmp`.** With the newer CLI, the sandbox mounts a workspace under
+  `/tmp` read-only, so the agent could not keep the repository it built and the job failed. The shared mount is now
+  `/sz-eval-tmp`, and the sandbox preflight also proves that Bash can write to the workspace.
 
 ## [1.53.0] - 2026-12-30
 

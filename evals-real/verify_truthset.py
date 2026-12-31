@@ -357,7 +357,7 @@ def locate_repository(search_root: Path) -> tuple[Path, int]:
         raise Environmental(
             f"no {MARKER_NAME} marker under {search_root}. The eval scaffold drops it in the "
             "run workspace, so its absence means the workspace is gone (or was never created) "
-            "and there is nothing of this run's to open. Fix --keep-temp, the /tmp mount or "
+            "and there is nothing of this run's to open. Fix --keep-temp, the /sz-eval-tmp mount or "
             "the scaffold; this is not a statement about the plugin."
         )
     print(f"scaffold marker: {marker}")

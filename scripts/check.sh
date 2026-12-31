@@ -506,6 +506,18 @@ else
   bad "an eval no longer pins the claude-sonnet-5-6 judge, or ci.yml no longer sets EVAL_JUDGE_ENFORCE: \"1\" - an unmeasured judge or an unenforced gate is back"
 fi
 
+echo; echo "== 8i2. the weekly eval's locked CLI is the gate's CLI =="
+# eval-must-tier.yml installs from .github/eval-cli, ci.yml from CLAUDE_CLI_VERSION. Two CLIs would
+# make the two results incomparable, and a dependency PR that moves only the lockfile must fail here.
+gate_cli="$(sed -nE 's/^ +CLAUDE_CLI_VERSION: "([0-9.]+)"$/\1/p' .github/workflows/ci.yml)"
+declared_cli="$(jq -r '.dependencies["@anthropic-ai/claude-code"]' .github/eval-cli/package.json)"
+locked_cli="$(jq -r '.packages["node_modules/@anthropic-ai/claude-code"].version' .github/eval-cli/package-lock.json)"
+if [ -n "$gate_cli" ] && [ "$declared_cli" = "$gate_cli" ] && [ "$locked_cli" = "$gate_cli" ]; then
+  ok "ci.yml and .github/eval-cli both use CLI $gate_cli"
+else
+  bad "CLI versions differ: ci.yml '$gate_cli', eval-cli package.json '$declared_cli', package-lock.json '$locked_cli' - bump them together, with an eval run"
+fi
+
 echo; echo "== 8j. poc-planner's decline retrieves before it claims =="
 # Removing the cited-quote exemption took away the model's reason to retrieve on the "how long" fast
 # path: a run answered "Senzing's own guidance doesn't give a duration" without calling any tool.

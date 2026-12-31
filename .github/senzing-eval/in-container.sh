@@ -2,9 +2,18 @@
 # Run one command inside the real-Senzing eval container.
 #
 # Every step of the `real-senzing-e2e` job goes through here so they share one
-# container contract: the repo at /work, and a HOST directory mounted at /tmp so
-# the eval's temp workspaces (which `--keep-temp` preserves) survive from the
-# step that runs the eval to the step that verifies the repository it left behind.
+# container contract: the repo at /work, and a HOST directory mounted at
+# /sz-eval-tmp so the eval's temp workspaces (which `--keep-temp` preserves)
+# survive from the step that runs the eval to the step that verifies the
+# repository it left behind.
+#
+# TMPDIR must stay OUTSIDE /tmp and /var/tmp. `claude plugin eval` puts both in
+# its sandbox's denyWrite and its own workspace (under TMPDIR) in allowWrite. On
+# Linux, CLI 2.1.259 let the inner allow win; 2.1.309, 2.1.354 and 2.1.358 (the
+# versions measured) apply the outer deny last, so a workspace under /tmp is
+# mounted READ-ONLY for the agent's Bash. The agent then built its repository in /tmp,
+# which the sandbox discards, and the job read that as a plugin failure
+# (run 52935492851). sandbox-preflight.sh now proves the workspace is writable.
 #
 # --privileged is deliberate, and it is the whole reason this job runs in a
 # container it builds rather than directly on the runner. `claude plugin eval`
@@ -20,7 +29,7 @@
 set -euo pipefail
 
 : "${SENZING_EVAL_IMAGE:?SENZING_EVAL_IMAGE must be set}"
-: "${SENZING_EVAL_TMP:?SENZING_EVAL_TMP must be set (host dir mounted at /tmp)}"
+: "${SENZING_EVAL_TMP:?SENZING_EVAL_TMP must be set (host dir mounted at /sz-eval-tmp)}"
 
 if [ "$#" -ne 1 ]; then
   echo "usage: $0 '<shell command>'" >&2
@@ -58,9 +67,9 @@ docker run --rm \
   --privileged \
   --shm-size=2g \
   --volume "$PWD:/work" \
-  --volume "$SENZING_EVAL_TMP:/tmp" \
+  --volume "$SENZING_EVAL_TMP:/sz-eval-tmp" \
   --workdir /work \
-  --env TMPDIR=/tmp \
+  --env TMPDIR=/sz-eval-tmp \
   --env HOME=/root \
   --env ANTHROPIC_API_KEY \
   --env CLAUDE_CODE_WALNUT_SPIRE \
