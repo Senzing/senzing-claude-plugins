@@ -2,7 +2,9 @@ name: Claude PR Review
 
 on:
   pull_request:
-    types: [opened, synchronize]
+    # `reopened` covers the version-sync PRs. A bot opens those with GITHUB_TOKEN, so their runs wait
+    # for approval; a person closing and reopening the PR is what starts CI, and the review with it.
+    types: [opened, synchronize, reopened]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
