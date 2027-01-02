@@ -31,6 +31,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   `/tmp` read-only, so the agent could not keep the repository it built and the job failed. The shared mount is now
   `/sz-eval-tmp`, and the sandbox preflight also proves that Bash can write to the workspace.
 
+## [1.53.1] - 2027-01-02
+
+### Changed
+
+- Bump to MCP server **v1.53.1** (lockstep sync); the plugin carries no code change.
+
 ## [1.53.0] - 2026-12-30
 
 ### Changed
