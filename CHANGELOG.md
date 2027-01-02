@@ -6,8 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [1.53.1] - 2027-01-02
+
 ### Changed
 
+- Bump to MCP server **v1.53.1** (lockstep sync). No tool or argument changed.
 - **The evals run on the 5.6 models.** The PR gate and the real-Senzing eval test `claude-sonnet-5-6`; the weekly
   MUST-tier run tests `claude-opus-5-6`. These are explicit ids, not aliases. All the eval CLI pins move to 2.1.358: the
   5.6 models need 2.1.354 or later. `ask-routing` and `sandbox-canary` as first sessions, three times each, had the MCP
@@ -22,6 +25,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 
+- **Checks on a version-sync PR now start by themselves.** GitHub holds them for manual approval when a PR is opened with
+  the workflow's own token, so `mcp-version-sync.yml` opens it with `SYNC_PR_TOKEN`, limited to this repo's pull requests.
+  Each daily run checks that the token is set and accepted, and an open sync PR is left as it is.
 - **The Claude PR review now runs when a PR is reopened.** Closing and reopening a version-sync PR started CI but not
   the review, because `claude-pr-review.yaml` listened only for `opened` and `synchronize`.
   Its shared workflow is now pinned by commit (4.12.0, what `v4` points to today).
